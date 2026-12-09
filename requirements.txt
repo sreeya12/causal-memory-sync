@@ -1,0 +1,24 @@
+# Phase 1 only. No GPU, no network beyond the dataset download.
+datasets>=3.0
+pyyaml>=6.0
+pytest>=8.0
+hypothesis>=6.100
+matplotlib>=3.8
+
+# Phase 2 onward.
+openai>=1.40
+mem0ai==1.0.11        # 1.0.x keeps the paper's ADD/UPDATE/DELETE step; 2.x is additive-only
+qdrant-client>=1.9
+sentence-transformers>=3.0   # embedding pairing and the NLI classifier
+numpy>=1.26
+
+# Install vLLM separately, matched to the CUDA on the node:
+#   module spider vllm      (check for a module first)
+#   pip install vllm        (only if no module exists)
+
+# Build phase: per-device replicas. Pinned because Loro's merge rules are part
+# of what the experiments measure. Lody pins loro-crdt 1.16.3 (JS).
+loro==1.16.2
+
+# StateFuse baseline, pinned (arXiv:2607.05844)
+statefuse @ git+https://github.com/nZiben/statefuse@21b62cabc990997e163ff77ebf1c386154a0a977

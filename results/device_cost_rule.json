@@ -1,0 +1,42 @@
+{
+ "factconsolidation|0.0": {
+  "bytes_mean": 2372.548780487805,
+  "entries": 8,
+  "loro_lww_ms_median": 0.04,
+  "wall_lww_ms_median": 0.02,
+  "causal_rule_ms_median": 0.03,
+  "loro_lww_ms_p95": 0.06,
+  "wall_lww_ms_p95": 0.04,
+  "causal_rule_ms_p95": 0.07
+ },
+ "factconsolidation|1.0": {
+  "bytes_mean": 2345.467479674797,
+  "entries": 8,
+  "loro_lww_ms_median": 0.04,
+  "wall_lww_ms_median": 0.03,
+  "causal_rule_ms_median": 0.03,
+  "loro_lww_ms_p95": 0.05,
+  "wall_lww_ms_p95": 0.04,
+  "causal_rule_ms_p95": 0.05
+ },
+ "longmemeval|0.0": {
+  "bytes_mean": 93212.86111111111,
+  "entries": 8,
+  "loro_lww_ms_median": 0.06,
+  "wall_lww_ms_median": 0.04,
+  "causal_rule_ms_median": 0.05,
+  "loro_lww_ms_p95": 0.08,
+  "wall_lww_ms_p95": 0.05,
+  "causal_rule_ms_p95": 0.06
+ },
+ "longmemeval|1.0": {
+  "bytes_mean": 93186.41666666667,
+  "entries": 8,
+  "loro_lww_ms_median": 0.06,
+  "wall_lww_ms_median": 0.03,
+  "causal_rule_ms_median": 0.04,
+  "loro_lww_ms_p95": 0.1,
+  "wall_lww_ms_p95": 0.05,
+  "causal_rule_ms_p95": 0.1
+ }
+}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+data/*.jsonl
+results/*.jsonl
+results/*.png
+results/*.csv
+slurm/logs/
+data/raw/

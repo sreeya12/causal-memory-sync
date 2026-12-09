@@ -1,0 +1,89 @@
+{
+ "factconsolidation|qwen-pilot (7B, original run)": {
+  "n": 246,
+  "right": 27,
+  "wrong": 180,
+  "left_both": 39,
+  "right_pct": 11.0,
+  "wrong_pct": 73.2,
+  "outcomes": {
+   "old_current": 180,
+   "both_true": 29,
+   "new_current": 27,
+   "missed": 10
+  },
+  "verdicts": {
+   "A": 137,
+   "BOTH": 29,
+   "B": 70,
+   "null": 10
+  }
+ },
+ "longmemeval|qwen-pilot (7B, original run)": {
+  "n": 72,
+  "right": 37,
+  "wrong": 24,
+  "left_both": 11,
+  "right_pct": 51.4,
+  "wrong_pct": 33.3,
+  "outcomes": {
+   "old_current": 17,
+   "new_clock": 19,
+   "both_true": 10,
+   "new_current": 25,
+   "missed": 1
+  },
+  "verdicts": {
+   "A": 42,
+   "BOTH": 29,
+   "null": 1
+  }
+ },
+ "factconsolidation|qwen2.5:14b-instruct": {
+  "n": 246,
+  "right": 31,
+  "wrong": 64,
+  "left_both": 151,
+  "right_pct": 12.6,
+  "wrong_pct": 26.0,
+  "outcomes": {
+   "missed": 10,
+   "unresolved": 141,
+   "old_current": 64,
+   "new_current": 31
+  },
+  "verdicts": {
+   "null": 10,
+   "UNCLEAR": 141,
+   "A": 51,
+   "B": 44
+  },
+  "picks_note_A": "51/95",
+  "picks_new_when_new_is_A": "27/67",
+  "picks_new_when_new_is_B": "4/28"
+ },
+ "longmemeval|qwen2.5:14b-instruct": {
+  "n": 72,
+  "right": 50,
+  "wrong": 20,
+  "left_both": 2,
+  "right_pct": 69.4,
+  "wrong_pct": 27.8,
+  "outcomes": {
+   "missed": 1,
+   "new_current": 57,
+   "old_current": 9,
+   "unresolved": 1,
+   "new_clock": 4
+  },
+  "verdicts": {
+   "null": 1,
+   "B": 32,
+   "A": 34,
+   "UNCLEAR": 5
+  },
+  "picks_note_A": "34/66",
+  "picks_new_when_new_is_A": "30/35",
+  "picks_new_when_new_is_B": "27/31"
+ }
+}

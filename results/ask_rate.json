@@ -1,0 +1,343 @@
+{
+ "seeds": 200,
+ "base": [
+  {
+   "scenario": "always_online",
+   "q": 0.3,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 142.1,
+   "concurrent_pairs_per_1000": 0.0,
+   "real_conflicts_per_1000": 0.0,
+   "longmemeval": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": null
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": null
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 0.0
+  },
+  {
+   "scenario": "commuter",
+   "q": 0.3,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 142.2,
+   "concurrent_pairs_per_1000": 0.2,
+   "real_conflicts_per_1000": 0.0,
+   "longmemeval": {
+    "asks_per_1000_before": 0.01,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 0.2
+  },
+  {
+   "scenario": "spotty_laptop",
+   "q": 0.3,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 141.6,
+   "concurrent_pairs_per_1000": 33.8,
+   "real_conflicts_per_1000": 0.28,
+   "longmemeval": {
+    "asks_per_1000_before": 1.75,
+    "asks_per_1000_after": 0.69,
+    "asks_per_week_before": 0.25,
+    "asks_per_week_after": 0.1,
+    "false_alarm_share_after": 0.6
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.31,
+    "asks_per_1000_after": 0.31,
+    "asks_per_week_before": 0.04,
+    "asks_per_week_after": 0.04,
+    "false_alarm_share_after": 0.11
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 33.8
+  },
+  {
+   "scenario": "flight",
+   "q": 0.3,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 150.2,
+   "concurrent_pairs_per_1000": 332.7,
+   "real_conflicts_per_1000": 1.76,
+   "longmemeval": {
+    "asks_per_1000_before": 16.23,
+    "asks_per_1000_after": 5.83,
+    "asks_per_week_before": 2.44,
+    "asks_per_week_after": 0.88,
+    "false_alarm_share_after": 0.7
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 2.04,
+    "asks_per_1000_after": 2.04,
+    "asks_per_week_before": 0.31,
+    "asks_per_week_after": 0.31,
+    "false_alarm_share_after": 0.17
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 332.7
+  }
+ ],
+ "sensitivity": [
+  {
+   "scenario": "commuter",
+   "q": 0.1,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 142.2,
+   "concurrent_pairs_per_1000": 0.2,
+   "real_conflicts_per_1000": 0.0,
+   "longmemeval": {
+    "asks_per_1000_before": 0.01,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 0.2
+  },
+  {
+   "scenario": "flight",
+   "q": 0.1,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 150.2,
+   "concurrent_pairs_per_1000": 332.7,
+   "real_conflicts_per_1000": 0.13,
+   "longmemeval": {
+    "asks_per_1000_before": 14.7,
+    "asks_per_1000_after": 4.24,
+    "asks_per_week_before": 2.21,
+    "asks_per_week_after": 0.64,
+    "false_alarm_share_after": 0.97
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.48,
+    "asks_per_1000_after": 0.48,
+    "asks_per_week_before": 0.07,
+    "asks_per_week_after": 0.07,
+    "false_alarm_share_after": 0.73
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 332.7
+  },
+  {
+   "scenario": "commuter",
+   "q": 0.5,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 142.2,
+   "concurrent_pairs_per_1000": 0.2,
+   "real_conflicts_per_1000": 0.0,
+   "longmemeval": {
+    "asks_per_1000_before": 0.01,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 0.2
+  },
+  {
+   "scenario": "flight",
+   "q": 0.5,
+   "zipf_s": 1.1,
+   "k_facts": 150,
+   "writes_per_week": 150.2,
+   "concurrent_pairs_per_1000": 332.7,
+   "real_conflicts_per_1000": 4.99,
+   "longmemeval": {
+    "asks_per_1000_before": 19.28,
+    "asks_per_1000_after": 8.98,
+    "asks_per_week_before": 2.89,
+    "asks_per_week_after": 1.35,
+    "false_alarm_share_after": 0.45
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 5.13,
+    "asks_per_1000_after": 5.13,
+    "asks_per_week_before": 0.77,
+    "asks_per_week_after": 0.77,
+    "false_alarm_share_after": 0.07
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 332.7
+  },
+  {
+   "scenario": "commuter",
+   "q": 0.3,
+   "zipf_s": 0.8,
+   "k_facts": 150,
+   "writes_per_week": 142.2,
+   "concurrent_pairs_per_1000": 0.2,
+   "real_conflicts_per_1000": 0.0,
+   "longmemeval": {
+    "asks_per_1000_before": 0.01,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 0.2
+  },
+  {
+   "scenario": "flight",
+   "q": 0.3,
+   "zipf_s": 0.8,
+   "k_facts": 150,
+   "writes_per_week": 150.2,
+   "concurrent_pairs_per_1000": 332.7,
+   "real_conflicts_per_1000": 0.8,
+   "longmemeval": {
+    "asks_per_1000_before": 15.32,
+    "asks_per_1000_after": 4.89,
+    "asks_per_week_before": 2.3,
+    "asks_per_week_after": 0.73,
+    "false_alarm_share_after": 0.84
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 1.11,
+    "asks_per_1000_after": 1.11,
+    "asks_per_week_before": 0.17,
+    "asks_per_week_after": 0.17,
+    "false_alarm_share_after": 0.31
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 332.7
+  },
+  {
+   "scenario": "commuter",
+   "q": 0.3,
+   "zipf_s": 1.5,
+   "k_facts": 150,
+   "writes_per_week": 142.2,
+   "concurrent_pairs_per_1000": 0.2,
+   "real_conflicts_per_1000": 0.0,
+   "longmemeval": {
+    "asks_per_1000_before": 0.01,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 0.2
+  },
+  {
+   "scenario": "flight",
+   "q": 0.3,
+   "zipf_s": 1.5,
+   "k_facts": 150,
+   "writes_per_week": 150.2,
+   "concurrent_pairs_per_1000": 332.7,
+   "real_conflicts_per_1000": 5.76,
+   "longmemeval": {
+    "asks_per_1000_before": 20.0,
+    "asks_per_1000_after": 9.72,
+    "asks_per_week_before": 3.0,
+    "asks_per_week_after": 1.46,
+    "false_alarm_share_after": 0.42
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 5.87,
+    "asks_per_1000_after": 5.87,
+    "asks_per_week_before": 0.88,
+    "asks_per_week_after": 0.88,
+    "false_alarm_share_after": 0.06
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 332.7
+  },
+  {
+   "scenario": "commuter",
+   "q": 0.3,
+   "zipf_s": 1.1,
+   "k_facts": 50,
+   "writes_per_week": 142.2,
+   "concurrent_pairs_per_1000": 0.2,
+   "real_conflicts_per_1000": 0.0,
+   "longmemeval": {
+    "asks_per_1000_before": 0.01,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 0.0,
+    "asks_per_1000_after": 0.0,
+    "asks_per_week_before": 0.0,
+    "asks_per_week_after": 0.0,
+    "false_alarm_share_after": 1.0
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 0.2
+  },
+  {
+   "scenario": "flight",
+   "q": 0.3,
+   "zipf_s": 1.1,
+   "k_facts": 50,
+   "writes_per_week": 150.2,
+   "concurrent_pairs_per_1000": 332.7,
+   "real_conflicts_per_1000": 2.73,
+   "longmemeval": {
+    "asks_per_1000_before": 17.14,
+    "asks_per_1000_after": 6.77,
+    "asks_per_week_before": 2.57,
+    "asks_per_week_after": 1.02,
+    "false_alarm_share_after": 0.6
+   },
+   "factconsolidation": {
+    "asks_per_1000_before": 2.96,
+    "asks_per_1000_after": 2.96,
+    "asks_per_week_before": 0.45,
+    "asks_per_week_after": 0.45,
+    "false_alarm_share_after": 0.12
+   },
+   "llm_calls_per_1000_if_every_concurrent_pair": 332.7
+  }
+ ]
+}

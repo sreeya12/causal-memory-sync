@@ -1,0 +1,529 @@
+%% CS 798 Independent Study, final report. George Mason University, Fall 2026.
+%% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+%% (Overleaf runs BibTeX automatically.)
+%% Designs marked with a dagger were made after seeing earlier results.
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newcommand{\posthoc}{\textsuperscript{\dag}}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+
+\begin{document}
+
+\title{Cross-Device Agent Memory: When to Ask the User}
+\subtitle{A Measurement Study of Sync Rules Under Partition}
+
+\author{Sreeya Batta}
+\affiliation{%
+  \institution{George Mason University}
+  \city{Fairfax}
+  \state{Virginia}
+  \country{USA}}
+
+\renewcommand{\shortauthors}{S. Batta}
+
+\begin{abstract}
+Personal AI agents keep a memory of the user and increasingly run on more than one device. When a phone and a laptop write while apart, a CRDT makes their copies converge, but the copies can converge on a fact that is out of date. We measure this with a partition injector over two memory benchmarks, LongMemEval and MemoryAgentBench FactConsolidation, replicated on the Loro CRDT. Plain CRDT sync keeps the right fact on concurrent updates about half the time (52.8\% and 51.4\%). The causal history the CRDT already keeps settles every causally ordered update exactly, under up to a month of clock skew, with no model calls. On truly concurrent updates, a 7B LLM reconciler is biased: it follows world knowledge on FactConsolidation (old fact chosen in 180 of 246 conflicts) and note position on LongMemEval. A 14B model abstains more but is still wrong on 26 to 28\%. We also study stale reassertion, where an offline device re-saves a superseded fact; plain CRDT sync and wall-clock ordering keep the stale fact in 74 to 87\% of cases, and a source check fixes it without breaking genuine reverts. We therefore route true concurrency to the user. A simulated user who ignores 30\% of questions is never wrong under an abstain fallback, and a simulated two-device week yields under one question per week in the worst scenario. The gate itself is Bayou and Riak siblings applied to agent memory; the contribution is the measurement, the stale-reassertion failure, and the evidence for asking instead of guessing.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept>
+<concept_id>10002951.10003152.10003517.10003519</concept_id>
+<concept_desc>Information systems~Distributed storage</concept_desc>
+<concept_significance>500</concept_significance>
+</concept>
+<concept>
+<concept_id>10010147.10010178.10010179</concept_id>
+<concept_desc>Computing methodologies~Natural language processing</concept_desc>
+<concept_significance>300</concept_significance>
+</concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Information systems~Distributed storage}
+\ccsdesc[300]{Computing methodologies~Natural language processing}
+
+\keywords{CRDT, agent memory, causal consistency, conflict resolution, mobile systems}
+
+\maketitle
+
+%% ===================================================================
+\section{Introduction}
+\label{sec:intro}
+
+AI assistants now keep a long-term memory of the people they serve: where the user lives, what they are working on, what they prefer~\cite{chhikara2025mem0,wu2025longmemeval}. The same assistant runs on a phone and a laptop, and both devices write to that memory, often while one of them is offline. When they reconnect, the two copies have to be merged. Conflict-free replicated data types (CRDTs) solve the mechanical half of this problem: replicas that have seen the same updates reach the same state~\cite{shapiro2011crdt,almeida2018delta,kleppmann2019localfirst}. Convergence is a guarantee about bytes, though, not about meaning. If the phone records ``moved to Seattle'' while the laptop, offline, records that the user still commutes to the Boston office, a CRDT will happily converge on either, and the copies will agree on a fact that is no longer true.
+
+Agent-memory systems have not looked at this setting. Mem0 keeps one shared store and reconciles every write with an LLM~\cite{chhikara2025mem0}. LatticeMind resolves contradictions at write time with symbolic checks and selective LLM calls~\cite{latticemind2026}. StateFuse surfaces conflicts at read time over a replicated op log~\cite{statefuse2026}. None of them measures what happens when devices write while partitioned, which kinds of conflict partitions create, or what each resolution rule costs on a device.
+
+Our starting observation is that the version vectors a CRDT already keeps say exactly which pairs of updates are ordered (one device had seen the other's write) and which are truly concurrent (neither had). Ordered pairs need no model: the later write replaced the earlier one. Only concurrent pairs are ambiguous, and in those the text usually carries no evidence of which value is current. This is not a new idea. It is the pattern behind Bayou's merge procedures~\cite{terry1995bayou}, Dynamo and Riak siblings~\cite{decandia2007dynamo,riak2024siblings} and CouchDB conflict revisions~\cite{anderson2010couchdb}, and we do not claim the gate as a contribution. What has been missing is evidence about how it behaves for agent memory, and about who should decide the concurrent cases.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item A partition injector and benchmark for cross-device agent memory over two datasets, with clock skew, partition length, stale reassertion and genuine reverts (\S\ref{sec:setup}).
+  \item A measurement of nine sync policies: plain CRDT sync is a coin flip on concurrent updates, wall-clock ordering fails under skew, and causal order is exact on ordered updates (\S\ref{sec:results-order}).
+  \item Stale reassertion: a failure that CRDT and wall-clock rules miss, and a source check that fixes it without breaking genuine reverts (\S\ref{sec:results-reassert}).
+  \item Evidence that LLM reconcilers at 7B and 14B are biased or abstain on truly concurrent conflicts, while they help when the text holds evidence (\S\ref{sec:results-llm}).
+  \item A routing rule that asks the user on true concurrency, with its accuracy under non-response, false-alarm rate and ask volume over a simulated week (\S\ref{sec:results-ask}), and its device cost against Mem0 and LLM-based reconciliation (\S\ref{sec:results-cost}).
+\end{enumerate}
+
+%% ===================================================================
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Causality and CRDTs}
+Lamport's happens-before relation orders two events when information could have flowed from one to the other~\cite{lamport1978time}. Version vectors track it per replica: two writes are concurrent exactly when neither replica had seen the other's write when it was made. State-based and delta-state CRDTs~\cite{shapiro2011crdt,almeida2018delta} use this metadata to merge replicas without coordination, which is the basis of local-first software~\cite{kleppmann2019localfirst}. Loro~\cite{loro}, the CRDT library we build on, exposes each operation's causal frontier, and that is what our gate reads. Its default for a map key written concurrently is last-write-wins by Lamport time with peer id as a tie-break, which settles the conflict deterministically but without regard to meaning.
+
+\subsection{Conflict handling in optimistic replication}
+Bayou attaches a dependency check and a merge procedure to every write and requires merge procedures to be deterministic so that all servers reach the same result~\cite{terry1995bayou}. Dynamo and Riak keep concurrent versions as siblings and hand them back to the application, which decides~\cite{decandia2007dynamo,riak2024siblings}. CouchDB keeps conflicting revisions and picks a deterministic winner while leaving the losers available~\cite{anderson2010couchdb}. The routing rule in this report is the same pattern, with the user acting as the merge procedure for true concurrency. Bayou's determinism requirement is also why we record the user's answer as an ordinary write rather than running a stochastic model on each replica.
+
+\subsection{Agent memory under conflicting updates}
+Mem0 extracts facts from each interaction and applies ADD, UPDATE or DELETE operations against one store, calling an LLM on every write~\cite{chhikara2025mem0}; it has no replication. We test version 1.0.11, released before its 2026 single-call algorithm. LatticeMind handles contradictions at write time, running cheap symbolic checks first and calling an LLM only for unresolved semantic cases, about 1.29 calls per example on ConflictBank~\cite{latticemind2026}; it uses a single shared store, with recency as a tie-break. TEPA represents memories as keyed precedents and revokes an active precedent when newer evidence contradicts it under the same key~\cite{tepa2026}. On MemoryAgentBench it ties a last-write-wins cache, which shows that replacing the current value of a key is the decisive operation on that benchmark.
+
+StateFuse is the closest system~\cite{statefuse2026}. It is a conflict-preserving memory contract over a standard OpSet/CRDT merge, aimed at multi-agent systems: claims, retractions and conflicts are kept in immutable history, and a resolver chooses at read time but cannot rewrite replicated state. Its retraction semantics do not depend on causal order. On a 282-question MemoryAgentBench slice all of its compared surfaces tie on accuracy, and the authors frame its value as safer abstention and correction rather than accuracy. We run it as a baseline and find that its heuristic resolver makes the same decisions as our causal rule on every standard condition (\S\ref{sec:results-order}).
+
+Two results support the premise that convergence is not coherence. CodeCRDT runs code-generating agents over a Yjs CRDT and reports 100\% convergence with zero merge failures, but semantic conflict rates of 5 to 10\%~\cite{codecrdt2025}. On the memory side, the benchmarks below show that conflicting updates remain one of the weakest areas of current memory agents.
+
+\subsection{Benchmarks and clarification}
+LongMemEval's knowledge-update questions~\cite{wu2025longmemeval} and MemoryAgentBench FactConsolidation~\cite{memoryagentbench2026} supply linked pairs of an old fact and the fact that replaced it. Neither has devices or partitions, and on both, last-write-wins with synchronized clocks is near ceiling. That is why we inject clock skew and stale reassertion rather than reporting accuracy on the original order. TANGLE~\cite{tangle2026} is the closest benchmark for the asking half of our design: it evaluates personal-memory conflicts that have no single answer and finds that models recognize conflicts more reliably than they seek targeted clarification. Li et al.~\cite{rememberverifyask2026} report that a bare Qwen model asks on none of 12 clarification items while verifying 12 of 18 freshness items, and Semantic Commit~\cite{semanticcommit2025} argues that integrating conflicting memory is a process that needs human feedback. None of this work uses causal concurrency to decide when to ask, and none is set in cross-device replication.
+
+%% ===================================================================
+\section{Problem and Benchmark}
+\label{sec:setup}
+
+\subsection{Setting}
+Two devices, a phone and a laptop, each hold a full replica of the user's memory in a Loro document. A memory entry is one stored session. Devices sync through a relay when both are online, exchanging Loro export blobs. For a pair of entries about the same fact, the gate reports one of three relations from Loro's causal history: \emph{ordered} (one device had seen the other's write before making its own), \emph{concurrent} (neither had), or the same entry.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.78cm,y=0.55cm,font=\footnotesize,
+  w/.style={circle,draw,fill=white,inner sep=1.4pt},
+  s/.style={-{Stealth[length=4pt]},gray},
+  dev/.style={anchor=east}]
+  % (a) ordered
+  \node[anchor=west,font=\footnotesize\bfseries] at (-1.6,1.15) {(a) Ordered update};
+  \draw (0,0) -- (6.2,0); \draw (0,-1) -- (6.2,-1);
+  \node[dev] at (0,0) {Phone}; \node[dev] at (0,-1) {Laptop};
+  \node[w,label=above:{old}] at (1,0) {};
+  \draw[s] (1.8,0) -- (2.8,-1);
+  \node[w,fill=black,label=below:{new}] at (3.8,-1) {};
+  \draw[s] (4.8,-1) -- (5.6,0);
+  \node[anchor=west,align=left] at (6.4,-0.5) {new saw old:\\later write wins};
+  % (b) concurrent
+  \begin{scope}[yshift=-2.15cm]
+  \node[anchor=west,font=\footnotesize\bfseries] at (-1.6,1.15) {(b) Concurrent update};
+  \fill[gray!15] (1.4,0.35) rectangle (4.4,-1.35);
+  \node[gray,anchor=north west,inner sep=1pt] at (1.4,-1.35) {partition};
+  \draw (0,0) -- (6.2,0); \draw (0,-1) -- (6.2,-1);
+  \node[dev] at (0,0) {Phone}; \node[dev] at (0,-1) {Laptop};
+  \node[w,label=above:{old}] at (2,0) {};
+  \node[w,fill=black,label=below:{new}] at (3.6,-1) {};
+  \draw[s] (4.8,0) -- (5.4,-1); \draw[s] (4.8,-1) -- (5.4,0);
+  \node[anchor=west,align=left] at (6.4,-0.5) {neither saw the\\other: ask user};
+  \end{scope}
+  % (c) stale reassertion
+  \begin{scope}[yshift=-4.4cm]
+  \node[anchor=west,font=\footnotesize\bfseries] at (-1.6,1.15) {(c) Stale reassertion};
+  \fill[gray!15] (2.2,0.35) rectangle (5.0,-1.35);
+  \draw (0,0) -- (6.2,0); \draw (0,-1) -- (6.2,-1);
+  \node[dev] at (0,0) {Phone}; \node[dev] at (0,-1) {Laptop};
+  \node[w,label=above:{old}] at (0.8,0) {};
+  \draw[s] (1.2,0) -- (1.7,-1);
+  \node[w,fill=black,label=above:{new}] at (2.8,0) {};
+  \node[w,fill=gray!50] at (3.0,-1) {}; \node[w,fill=gray!50] at (3.5,-1) {};
+  \node[above,inner sep=1pt] at (3.25,-0.95) {$k$ entries};
+  \node[w,label=below:{old again}] at (4.5,-1) {};
+  \draw[s] (5.3,0) -- (5.8,-1); \draw[s] (5.3,-1) -- (5.8,0);
+  \node[anchor=west,align=left] at (6.4,-0.5) {old again: hide,\\stale source};
+  \end{scope}
+\end{tikzpicture}
+\caption{Injected histories. Circles are writes, arrows are syncs, shaded spans are partitions. In (c) the re-saved old fact is concurrent with the new fact and later by wall clock, so last-write-wins rules keep it.}
+\label{fig:timeline}
+\end{figure}
+
+\subsection{Partition injector}
+For each linked old/new fact pair, the injector writes the old fact on one device and the new fact on the other, either with a sync between them (ordered) or while the devices are apart (concurrent), then syncs both (Figure~\ref{fig:timeline}). Its parameters are the fraction of concurrent pairs, a serial mode that strips dates from the text so they cannot leak order, device clock skew (0, 24, 168 or 720 hours), and partition length $k$, the number of unrelated sessions written inside the partition (0 to 6). Same-day pairs are excluded because their order is undefined.
+
+\subsection{Conflict classes}
+\begin{itemize}
+  \item \textbf{Ordered update.} The newer write causally follows the older one.
+  \item \textbf{Concurrent update.} Neither device saw the other's write.
+  \item \textbf{Stale reassertion.} The old fact is synced to both devices. One device goes offline while the other writes the new fact. The offline device writes $k$ unrelated entries and then re-saves the old fact, 1 to 168 hours after the update. The reassertion is causally concurrent with the new fact and later by wall clock.
+  \item \textbf{Genuine revert} (control). The same structure, but the user really went back to the old value, so the old text is correct and comes from a new source session.
+\end{itemize}
+
+\subsection{Datasets}
+\textbf{LongMemEval} knowledge-update questions give 69 pairs after same-day pairs are dropped; on the concurrent side 72 pairs are used for memory-level measurements, of which 11 ask about the old value and 2 about both. \textbf{FactConsolidation} (MemoryAgentBench, single hop) gives 246 pairs; each instance holds the old fact, the new fact and 6 unrelated facts, with synthetic dates 7 days apart. Its new facts are counterfactual, so the old fact is the one a model knows from pretraining, and all 246 pairs come from four nested contexts.
+
+\subsection{Metrics}
+\textbf{Survival} is which value the resolved memory keeps, checked directly with no model, using oracle keys for each conflict pair. \textbf{Reader accuracy} is measured by having Qwen2.5-7B~\cite{qwen2025}, served with Ollama at temperature 0, answer from the resolved memory. FactConsolidation is scored by string match (gold answer present, old answer absent). LongMemEval answers are free text and were graded by an LLM (Claude), which saw no condition labels. For concurrent pairs we report the share right, wrong and left open separately, and lead with the wrong column, since leaving a conflict open is recoverable and a wrong value is not. \textbf{Cost} is model calls, asks, resolution time per sync, and bytes synced. Experiments ran on a laptop (Intel i7-13650HX, Qwen models via Ollama); resolution timings were taken in a 2-core Linux VM on the same laptop.
+
+%% ===================================================================
+\section{Systems and Baselines}
+\label{sec:systems}
+
+\begin{table}[t]
+\caption{Systems compared. \posthoc{} designed after seeing earlier results.}
+\label{tab:systems}
+\small
+\begin{tabular}{@{}p{0.30\columnwidth}p{0.62\columnwidth}@{}}
+\toprule
+System & Rule \\
+\midrule
+Plain Loro & CRDT last-write-wins (Lamport time, peer id) \\
+Wall clock & Latest device timestamp wins, under skew \\
+Keep both & Both values kept; reader decides \\
+Mem0 1.0.11 & Shared store, extract and update per write, 7B model \\
+StateFuse surface & Conflicts surfaced, reader sees all candidates \\
+StateFuse heuristic & Superseders first, then metadata, then time \\
+Filter v1 & Gate, sentence pairing, LLM decides concurrent pairs \\
+Causal rule v2\posthoc & Later write wins; hide superseded-source reassertions; clocks plus a flag on true concurrency \\
+Ask user\posthoc & v2 on ordered pairs; ask on concurrent pairs, abstain if no answer \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:systems} lists the systems. The first three are the simple baselines: Loro's own resolution, wall-clock last-write-wins with device clocks offset by the skew parameter, and a store that keeps both values and leaves the choice to the reader. Mem0 runs as one shared cloud store that receives writes in sync order, with the same local 7B model doing extraction and updates.
+
+\paragraph{Filter v1.} Our first design. The gate finds concurrent entry pairs; an embedding model (MiniLM, similarity threshold 0.6) pairs sessions that are about the same topic, which cuts concurrent pairs from about 14.5 to about 1.6 per instance at $k=6$. Within a pair, near-identical sentences with the same values are dropped, same-topic sentence pairs whose values differ are ranked first, and the top three are shown to the LLM in one call. The model answers A, B, BOTH or UNCLEAR. If it picks no side and the values differ, a note with the device clocks is added. Ordered pairs are not sent to the model; instead the reader sees an order note marking which entry came later. We also tried an NLI classifier as a hard cut and as a ranker and dropped it, since it did not raise how often the conflicting fact was shown.
+
+\paragraph{Causal rule v2\posthoc.} A deterministic replacement for the model reconciler, designed after v1's results. For each key it (1) hides every entry that causally precedes another entry for the same key, (2) hides any remaining entry whose source session is the source of an entry already hidden, which catches stale reassertions, and (3) keeps a single survivor if one is left; otherwise the latest device clock wins and the key is flagged as uncertain. It makes no model calls.
+
+\paragraph{Ask user\posthoc.} v2 on ordered pairs. On a concurrent pair that passes pairing and a precision filter (\S\ref{sec:results-ask}), the user is asked for the current value. If the user does not answer, the system abstains (keeps both, flagged as unresolved) by default; a clock fallback is reported as an alternative. The answer is recorded as an ordinary write that causally follows both entries, so it replicates like any other update. We evaluate this route with a simulated user (\S\ref{sec:results-ask}).
+
+\paragraph{StateFuse.} We ran StateFuse 0.3.1 (commit 21b62ca) on the same histories as the Loro baselines, with the same injector seed and skewed device clocks as claim timestamps. Each memory entry becomes one claim with an oracle key. A device that holds an active claim for the key with a different value retracts it and records the new claim as its superseder, which is StateFuse's correction pattern; re-saving a value the device already holds adds a claim without a retraction, which is our assumption. We report two read-outs: the surface view, where a conflicted key abstains and the reader sees all candidates under a conflict notice, and the built-in heuristic resolver, which ranks superseders first, then metadata, confidence and timestamp.
+
+%% ===================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Plain CRDT sync is a coin flip; causal order is exact}
+\label{sec:results-order}
+
+\begin{table}[t]
+\caption{Reader accuracy (\%), 168\,h skew, Qwen2.5-7B. Ord = ordered, Conc = concurrent. v2 rows are composed from runs whose memory is byte-identical (plain Loro on ordered, wall clock on concurrent).}
+\label{tab:reader}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{LongMemEval} & \multicolumn{2}{c}{FactCons.} & Calls \\
+System & Ord & Conc & Ord & Conc & /q \\
+\midrule
+Plain Loro & 77 & 45 & 80 & 41 & 1 \\
+Wall clock & 67 & 68 & 77 & 77 & 1 \\
+Keep both & 45 & 46 & 10 & 10 & 1 \\
+Mem0 1.0.11 & -- & 39 & -- & 25 & 9--17\textsuperscript{d} \\
+StateFuse surface & 74 & 46 & 84 & 0\textsuperscript{a} & 1 \\
+Filter v1 & 72 & 54 & 27 & 10 & 1--2 \\
+Causal rule v2\posthoc & 77 & 68 & 80 & 77 & 1 \\
+\bottomrule
+\end{tabular}}
+\\[2pt]\footnotesize{\textsuperscript{a}Abstained on 240 of 246; stale on 6. \textsuperscript{d}One reader call plus 1 to 2 LLM calls per write for 8 writes.}
+\end{table}
+
+\begin{table}[t]
+\caption{Survival: right fact kept, no model. LongMemEval ceiling is 58 of 69 (11 questions ask for the old value). StateFuse's heuristic matches the causal rule on every row.}
+\label{tab:survival}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Condition & Plain Loro & Wall clock & Causal v2 \\
+\midrule
+FC ordered, 168\,h & 246 & 236 & 246 \\
+FC ordered, 720\,h & 246 & 191 & 246 \\
+FC concurrent, 168\,h & 130 & 240 & 240 \\
+FC concurrent, 720\,h & 130 & 197 & 197 \\
+LME ordered, 720\,h & 58 & 46 & 58 \\
+LME concurrent, 720\,h & 37 & 48 & 48 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Tables~\ref{tab:reader} and~\ref{tab:survival} give the baseline picture. On concurrent updates plain Loro is a coin flip: on FactConsolidation it keeps the new fact 130 times and the old one 116 times out of 246, and the reader is right on 101 of the 130 and on none of the 116. The tie-break uses Lamport time and peer id, neither of which says anything about which value is current. Wall clock does well when clocks are close (240 of 246 at 168\,h skew, since the synthetic dates are a week apart) and loses ground as skew grows (197 at 720\,h). On ordered updates wall clock is the one that fails: it keeps the wrong fact on 55 of 246 FactConsolidation pairs and 12 of 58 LongMemEval pairs at 720\,h, because a skewed clock can make the earlier write look later.
+
+Causal order never loses an ordered update at any skew we tested. On true concurrency it has no information beyond the clocks, so v2 falls back to them and matches wall clock exactly; it cannot do better there, and it flags every such key as uncertain. Its gains over wall clock come from ordered pairs under skew and from stale reassertion (\S\ref{sec:results-reassert}). Because the memory v2 shows the reader is byte-for-byte identical to plain Loro's on every ordered instance and to wall clock's on every concurrent instance (72 of 72 LongMemEval and 246 of 246 FactConsolidation instances), its reader accuracy in Table~\ref{tab:reader} is composed from those runs rather than rerun.
+
+Keeping both values and explaining the order does not work with a 7B reader. Keep-both is the worst baseline on FactConsolidation (10\%), because the reader prefers the old, real-world fact whenever both are visible; it gives the stale answer 66 to 70\% of the time. Filter v1's order note helps on LongMemEval, where personal facts carry no world prior (45\% to 72\% on ordered questions, 21 to 2 discordant questions, $p=0.0001$), and on the 11 questions that ask for a previous value, where it answers 8 ordered and 6 concurrent correctly against 1 and 1 for wall clock. On FactConsolidation the note lifts ordered accuracy only from 10\% to 27\%. Deleting the superseded fact is robust to the reader's prior; keeping it and explaining is not.
+
+StateFuse's surface view has the reader abstain on 240 of 246 concurrent FactConsolidation questions, so it is almost never stale (2\%) but also almost never right; on LongMemEval the conflict notice barely changes behavior and accuracy lands at keep-both's level. Its heuristic resolver produces exactly the same survivors as v2 on every row of Table~\ref{tab:survival} and on stale reassertion. The two are the same decision procedure in different clothes: StateFuse learns order from explicit retractions that the updating application writes, and v2 reads it from the CRDT's causal history with no extra writes. They differ only on genuine reverts (\S\ref{sec:results-reassert}).
+
+Mem0 with a local 7B model is near the bottom on both datasets (39\% and 25\% on concurrent questions) at 9 to 17 model calls per question. Its errors are mostly extraction loss rather than sync: it answers CANNOT\_DETERMINE on 20 of 69 LongMemEval and 65 of 246 FactConsolidation questions, and on LongMemEval arrival order made no difference (14 of 41 right when the new fact arrived last, 13 of 28 when the stale one did). This is a result for Mem0 with a small local model, not for Mem0 in general.
+
+\subsection{Stale reassertion}
+\label{sec:results-reassert}
+
+\begin{table}[t]
+\caption{Right fact kept (\%) over the whole sweep ($k \in \{0,2,4,6\}$, skew 0 to 720\,h, delay 1 to 168\,h). FC 246 pairs, LME 58. No model.}
+\label{tab:reassert}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Reassertion} & \multicolumn{2}{c}{Revert} \\
+Policy & FC & LME & FC & LME \\
+\midrule
+Plain Loro & 13 & 13 & 87 & 87 \\
+Wall clock & 26 & 20 & 74 & 80 \\
+Causal rule, no source check & 26 & 20 & 74 & 80 \\
+Causal v2 (source check)\posthoc & 100 & 100 & 74 & 80 \\
+Causal rule, text check\posthoc & 100 & 100 & 0 & 0 \\
+StateFuse heuristic & 100 & 100 & 0 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Stale reassertion is the case where last-write-wins rules fail by design: the re-saved old fact is the latest write by any clock that is not badly skewed. Table~\ref{tab:reassert} shows the result over the full sweep. Plain Loro is right 52\% of the time when the offline device wrote nothing else (the peer-id tie-break) and 0\% once it wrote two or more entries, because the busy offline device then has the higher Lamport time. Wall clock is 0\% with no skew at every delay; its right answers come only from skew happening to reverse the timestamps, and they shrink as the delay grows (52\%, 50\% and 38\% on FactConsolidation at 720\,h skew and delays of 1, 24 and 168 hours). Causal order alone does no better: it hides the original old fact, but the reassertion is concurrent with the new fact, so clocks decide.
+
+The source check fixes this. The reassertion carries the source session of the entry the new fact superseded, so v2 hides it. A genuine revert comes from a new session, falls through to the clock and scores exactly as wall clock does. A check on the text cannot tell the two apart and gets every revert wrong, and so does StateFuse's heuristic under our re-save assumption. Two caveats apply. The 100\% holds by construction, since in this benchmark the reassertion carries the old session id exactly; it shows the mechanism works, not how often real systems record provenance. And a paraphrased re-extraction, or one from a different old chat, would evade both checks; comparing the source session's date with the new fact's date might catch it, but we did not test that.
+
+\subsection{An LLM reconciler guesses on true concurrency}
+\label{sec:results-llm}
+
+\begin{table}[t]
+\caption{Filter v1 reconciler decisions on concurrent conflicts (7B).}
+\label{tab:llm-bias}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dataset & New & Old & Both / unresolved & Missed \\
+\midrule
+FC (246) & 27 & 180 & 29 & 10 \\
+LME (69)\textsuperscript{b} & \multicolumn{4}{l}{A (first note) 41, B 0, BOTH 27} \\
+\bottomrule
+\end{tabular}}
+\\[2pt]\footnotesize{\textsuperscript{b}First design (Nov 2). Its right picks came from always choosing note A.}
+\end{table}
+
+Table~\ref{tab:llm-bias} shows two independent failures of the 7B reconciler on concurrent conflicts. On FactConsolidation it picks the old fact 180 times and the new one 27 times: the old fact is the real-world one, and the model follows what it knows from pretraining, not evidence of order. When it chose new, the reader was right on 23 of 27; when it chose old, on 0 of 180. On LongMemEval, where facts are personal and carry no prior, it answered A 41 times and B never; its 25 right picks there came from always choosing the first note shown. Neither behavior is a judgment about the pair. On LongMemEval wall clock beats the filter on concurrent questions, 20 discordant questions to 10 ($p=0.10$).
+
+\paragraph{Where the text does hold evidence.}
+To test the other half of the routing rule, we wrote 40 concurrent pairs, 10 per category, in which the text says which note is current: an explicit date, wording that one note replaced the other, two scopes that make both true, or a different fact that makes the other outdated (``I just moved to Seattle'' against a commute to the Boston office). Each case has a twin with the evidence removed, whose correct answer is UNCLEAR. The current note alternates between positions A and B, and the device clocks shown to the model point the wrong way in half the cases. The cases were written for this test and are not drawn from either benchmark\posthoc.
+
+\begin{table}[t]
+\caption{Reconciler on hand-built concurrent pairs (correct of 10 per category). ``Clocks'' shows the model the device clocks as the deployed filter does. Twins have the evidence removed; the correct answer is UNCLEAR. 7B is Qwen2.5-7B, 14B is Qwen2.5-14B.}
+\label{tab:llmhelps}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& Later clock & 7B, & 7B, & 14B, \\
+Case & wins & clocks & no clocks & no clocks \\
+\midrule
+Date cue & 6 & 4 & 5 & 6 \\
+Replacement wording & 4 & 8 & 9 & 7 \\
+Scope (both true) & 0 & 8 & 10 & 10 \\
+Cross-key & 4 & 7 & 6 & 7 \\
+\textbf{All evidence (of 40)} & 14 & 27 & 30 & 30 \\
+\midrule
+\textbf{Twins, UNCLEAR (of 40)} & 0 & 0 & 1 & 40 \\
+Twins, a side picked (of 40) & 40 & 35 & 16 & 0 \\
+Evidence, wrong side picked (of 40) & 26 & 4 & 0 & 0 \\
+\midrule
+Current note in A (of 15)\textsuperscript{c} & & 12 & 12 & 7 \\
+Current note in B (of 15)\textsuperscript{c} & & 7 & 8 & 13 \\
+\bottomrule
+\end{tabular}}
+\\[2pt]\footnotesize{\textsuperscript{c}Evidence cases correct, scope excluded.}
+\end{table}
+
+Table~\ref{tab:llmhelps} supports the routing rule in both directions. Where the text carries evidence, the models are right on 27 to 30 of 40 pairs, against 14 for the later clock, and they handle scope well (8 to 10 of 10 BOTH), which no clock or causal rule can. Where the evidence is removed, no model recovers the current value; what differs is how they fail. The 7B model almost never says UNCLEAR (0 and 1 of 40): with clocks shown it picks a side on 35 of 40 twins, mostly note A, and without clocks it calls 23 of them BOTH, which is also wrong, since the twins do conflict. The 14B model answers UNCLEAR on all 40 twins and never picks the wrong side on an evidence case; its 10 misses are 9 UNCLEAR and 1 BOTH. Model size therefore changes whether the reconciler guesses or abstains, not whether it can answer. Without evidence the value has to come from the user either way, and a 14B model's UNCLEAR is a usable routing signal.
+
+Three points temper the evidence result. First, both models show position bias, in opposite directions: on non-scope evidence pairs the 7B model is right on 12 of 15 when the current note is shown first and 7 or 8 of 15 when it is second, while the 14B model is right on 7 of 15 and 13 of 15. Second, showing the clocks lowers 7B accuracy (27 against 30 of 40) and raises its wrong-side picks from 0 to 4, so the deployed filter's clock hint should be dropped. Third, the sample is small: 10 cases per category, one run per setting, and the 14B model was run without clocks only. Routing with a simple cue detector (dates, replacement words, differing scope words) that was written alongside the cases, and is therefore optimistic, sends all 40 evidence pairs to the model and 37 of 40 twins to the user. Routed this way the system is right on 64 to 67 of 80 pairs with 37 asks and 43 model calls, against 27 to 31 of 80 for the model alone and 14 for the clock.
+
+\paragraph{A larger reconciler.}
+We reran only the reconciler decision of the frozen filter with Qwen2.5-14B on all 318 concurrent benchmark conflicts, with the same seeds, pairing and 168\,h skew as the 7B runs and the clock hint on as deployed (Table~\ref{tab:scale}).
+
+\begin{table}[t]
+\caption{Reconciler decision on all concurrent benchmark conflicts, memory level (\%). ``Left open'' is UNCLEAR, BOTH, or no pair found. Old-fact share is among pairs where the model picked a side.}
+\label{tab:scale}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{FactCons. (246)} & \multicolumn{2}{c}{LongMemEval (72)} \\
+& 7B & 14B & 7B & 14B \\
+\midrule
+Right & 11.0 & 12.6 & 51.4 & 69.4 \\
+Wrong & 73.2 & 26.0 & 33.3 & 27.8 \\
+Left open & 15.9 & 61.4 & 15.3 & 2.8 \\
+Old fact chosen, when a side is picked & 87 & 67 & & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The larger model is better but does not remove the failure. On FactConsolidation it leaves 61\% of conflicts open, cutting wrong answers from 73\% to 26\%, but when it does commit it still picks the old, real-world fact on 64 of 95 pairs, regardless of which position it is shown in: the world-knowledge prior shrinks but persists. On LongMemEval it picks a side on 66 of 72 conflicts, and 57 of those picks are the newer session. Personal sessions carry incidental temporal language that a 14B model can use, so these concurrent pairs are not entirely free of evidence. Even so, it is wrong on 28\% of them, against 0\% for asking with an abstain fallback (Table~\ref{tab:ask}). The pattern is the same as on the hand-built cases: a larger model abstains more and guesses less, which makes its UNCLEAR a better routing signal, but it never reaches the wrong-answer rate of asking the user.
+
+\subsection{Asking the user}
+\label{sec:results-ask}
+
+\begin{table}[t]
+\caption{Concurrent pairs, simulated user, memory level (\%). ``nr'' is non-response. 1{,}000 seeds; 95\% intervals for nr = 30\%, abstain: FC 65.0 to 76.4, LME 59.7 to 80.6.}
+\label{tab:ask}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{FC (246)} & \multicolumn{2}{c}{LME (72)} \\
+Policy & Right & Wrong & Right & Wrong \\
+\midrule
+Plain Loro & 52.8 & 47.2 & 51.4 & 48.6 \\
+Wall clock, 0\,h & 100.0 & 0.0 & 81.9 & 18.1 \\
+Causal v2, 168\,h & 97.6 & 2.4 & 73.6 & 26.4 \\
+LLM reconciler (7B), 168\,h & 11.0 & 73.2 & 51.4 & 33.3 \\
+Ask, nr 0\% & 100.0 & 0.0 & 100.0 & 0.0 \\
+Ask, nr 30\%, abstain & 71.2 & 0.0 & 70.3 & 0.0 \\
+Ask, nr 30\%, clock fallback & 99.3 & 0.7 & 92.1 & 7.9 \\
+Ask, nr 30\%, 5\% user error, abstain & 67.8 & 3.4 & 66.7 & 3.6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+We simulate the ask route at the memory level, the same unit as the survival tables, so no reader run is needed. On each ask, an oracle user gives the current value; with probability 10, 20 or 30\% the user does not answer, and the system abstains or falls back to v2's clock pick. A sensitivity run has 5\% of answering users pick the wrong side. There is one ask per concurrent pair that passed pairing, exactly where filter v1 called the LLM: 236 on FactConsolidation and 71 on LongMemEval. A conflict that pairing missed gets no ask and falls back to v2 (10 and 1 pairs).
+
+Table~\ref{tab:ask} shows the results. The oracle wins at 0\% non-response by construction, so the informative rows are the comparison with the LLM under non-response. A user who ignores 30\% of questions still beats the reconciler: with an abstain fallback the system is never wrong, against 73\% wrong for the 7B model on FactConsolidation and 33\% on LongMemEval. With 5\% user error it is wrong on about 3.5\%. Abstaining and falling back to the clock are a real trade-off: abstaining is never wrong but leaves unanswered conflicts open, while the clock fallback answers more and is wrong on 1 to 8\%. We keep abstain as the default.
+
+The two datasets differ in how much asking adds. On FactConsolidation the synthetic dates keep every concurrent pair ordered in real time, so wall clock with no skew already scores 100\% and asking only helps when skew is large. On LongMemEval asking helps even at zero skew (100\% against 81.9\%), because on 13 of 72 pairs the current value is not the later write, and no clock rule can fix those.
+
+\begin{table}[t]
+\caption{Precision filter on would-be asks, partition length $k$ unrelated sessions. Recall is 1.00 in every row.}
+\label{tab:precision}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Setting & Asks & False alarms & Precision \\
+\midrule
+LME, $k{=}0$ & 71 $\to$ 71 & 0 $\to$ 0 & 1.00 $\to$ 1.00 \\
+LME, $k{=}2$ & 76 $\to$ 72 & 5 $\to$ 1 & 0.93 $\to$ 0.99 \\
+LME, $k{=}4$ & 87 $\to$ 73 & 16 $\to$ 2 & 0.82 $\to$ 0.97 \\
+LME, $k{=}6$ & 112 $\to$ 81 & 41 $\to$ 10 & 0.63 $\to$ 0.88 \\
+LME, $k{=}6$, held-out seed & 115 $\to$ 85 & 44 $\to$ 14 & 0.62 $\to$ 0.83 \\
+FC, $k{=}6$ & 238 $\to$ 238 & 2 $\to$ 2 & 0.99 $\to$ 0.99 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{False alarms.} With the default injector the injected conflict is the only concurrent pair, so it cannot produce an unnecessary question. With $k$ unrelated sessions written inside the partition, as in a real offline window, the gate fires on about 14.5 concurrent pairs per instance at $k=6$ and pairing cuts that to 1.0 asks per instance on FactConsolidation and 1.6 on LongMemEval. A precision filter then keeps an ask only if some pair of shown sentences is about the same key (at least 2 shared content words and a word-overlap ratio of at least 0.10), has a value that differs after normalization (lowercase, number words to digits, filler dropped), and is not small talk (each sentence has at least 3 content words once pleasantries are removed). Two of these parts were added after reading failures\posthoc: the small-talk check came from LongMemEval false alarms at $k=6$, and the switch from comparing only numbers to comparing all words came from 7 FactConsolidation conflicts whose key itself contains a number. To limit tuning on test data we reran the rule on a partition seed it was never tuned on.
+
+On LongMemEval the filter removes 68 to 76\% of false-alarm asks and misses no real conflict (Table~\ref{tab:precision}); at the longest partition precision rises from 0.62 to 0.83 on the held-out seed. A numbers-only value check reaches similar precision but recall of 0.70 on LongMemEval and 0.00 on FactConsolidation, whose values are names. On FactConsolidation the filter removes nothing because almost nothing needs removing; its few false alarms are different keys with the same value (``basketball was created in the USA'' against ``baseball was created in the USA''), which word overlap cannot separate.
+
+\begin{table}[t]
+\caption{Simulated two-device week (200 weeks per row, about 145 writes per week). Asks use LongMemEval pairing and false-alarm rates.}
+\label{tab:askrate}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& Conc. pairs & \multicolumn{2}{c}{Asks / 1k writes} & Asks \\
+Scenario & / 1k writes & before & after & / week \\
+\midrule
+Always online & 0 & 0 & 0 & 0 \\
+Phone offline on commute & 0.2 & 0.01 & 0.00 & 0.00 \\
+Laptop on bad wifi 2\,h/day & 33.8 & 1.75 & 0.69 & 0.10 \\
+3\,h flight, both in use & 332.7 & 16.2 & 5.8 & 0.88 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{How often the user is asked.} Asking is only viable if it is rare. We simulated one person with a phone and a laptop over a week, using hourly session rates for commuting, work, lunch and evenings, with the laptop closed overnight; this gives about 140 to 150 writes per week. Four scenarios add offline windows: none, the phone offline for 45 minutes on each commute, the laptop also offline for 2 hours each weekday afternoon on bad wifi, and a 3-hour flight with both devices offline and in use. Concurrency comes from exact two-device version vectors. Real conflicts are an assumption that we sweep: each session updates an existing fact with probability $q=0.3$, chosen with Zipf popularity ($s=1.1$) over 150 facts. Pairing recall and false-alarm rates come from the precision runs at $k=6$.
+
+Table~\ref{tab:askrate} shows that concurrency needs both devices to be in use while they are apart. A phone offline on the subway while the laptop is closed produces almost no concurrent pairs, because the laptop syncs as soon as it opens. In the worst scenario, the flight week, the user gets 0.88 questions per week, and across the sweep ($q$ from 0.1 to 0.5, $s$ from 0.8 to 1.5, 50 facts) between 0.6 and 1.5. Sending every concurrent pair to an LLM instead would mean 333 calls per 1{,}000 writes in that week; gate plus pairing gives 16 asks, and the precision filter 5.8. Most remaining asks are still false alarms (60 to 70\%), because real conflicts are rare enough that a 1.2\% false-alarm rate on many unrelated concurrent pairs outnumbers them. In absolute terms that is under one unnecessary question a week.
+
+\subsection{Device cost}
+\label{sec:results-cost}
+
+\begin{table}[t]
+\caption{Cost on a laptop (Intel i7-13650HX, 2-core Linux VM). Resolution time is per sync; bytes per instance.}
+\label{tab:cost}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& Model & Resolve & \multicolumn{2}{c}{Sync bytes} \\
+System & calls/q & (ms) & FC & LME \\
+\midrule
+Causal v2 & 1 & 0.03--0.10 & 2.4\,KB & 93\,KB \\
+Plain Loro / wall clock & 1 & 0.02--0.10 & 2.4\,KB & 93\,KB \\
+Filter v1 & 1--2 & + 1 call & 2.4\,KB & 93\,KB \\
+StateFuse & 1 & 0.29 / 0.87 & 12.3\,KB & 104\,KB \\
+Mem0 1.0.11 & 9--17 & ingest & n/a & n/a \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\caption{Memory-maintenance cost per 1{,}000 writes on the laptop, from the simulated week (Table~\ref{tab:askrate}) and measured per-call costs. Reader calls that answer questions are excluded, since every policy pays them. LongMemEval rates and timings; 7B model.}
+\label{tab:cost1k}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Bad wifi, 2\,h/day} & \multicolumn{2}{c}{3\,h flight} \\
+Policy & Calls & Time & Calls & Time \\
+\midrule
+Causal + ask (asks) & 0 (0.7) & 0 & 0 (5.8) & 0 \\
+Filter v1 & 1.8 & 1.7\,s & 16.2 & 16\,s \\
+LLM, every conc.\ pair & 33.8 & 34\,s & 333 & 5.5\,min \\
+Mem0 (every write) & 1{,}000--2{,}000 & 27\,h & 1{,}000--2{,}000 & 27\,h \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:cost} gives per-operation costs. Resolving a sync with the causal rule takes 0.03 to 0.10\,ms on the laptop, about the same as Loro's own resolution. StateFuse takes 0.29\,ms on FactConsolidation and 0.87\,ms on LongMemEval (median), 10 to 17 times v2 but still negligible next to a model call. Loro's sync payload is 2.4\,KB per FactConsolidation instance against 12.3\,KB for StateFuse; StateFuse's figure is the JSON size of its transferred ops, not its wire format, so the gap is approximate, and on LongMemEval session text dominates both (93\,KB against 104\,KB).
+
+Table~\ref{tab:cost1k} puts the policies on one scale. Reconciler calls cost a median 0.99\,s and 329 prompt tokens each on LongMemEval (0.61\,s and 222 tokens on FactConsolidation). Mem0's ingest cost comes from measured wall time: 98\,s per write on LongMemEval and 25\,s on FactConsolidation, with one extraction call per write plus an update call when facts are found. The ordering does not depend on the scenario. The gate removes almost all model work, because concurrency is rare; pairing removes most of what remains; and the ask route removes the model entirely, at under one question per 1{,}000 writes on a bad-wifi day and about six on a flight day. Mem0, which reconciles on every write, costs about 300 times the model time of running the LLM on every concurrent pair in the flight week and about 6{,}000 times that of the filter, and its cost does not fall when the devices are online. Correctness runs in the same direction: on concurrent conflicts the ask route is never wrong with an abstain fallback, the 7B reconciler is wrong on 33 to 73\%, and Mem0 answers 25 to 39\% correctly.
+
+These are laptop numbers. We did not measure a phone or a Jetson, and we did not measure energy. Mem0's time includes its vector-store work and uses the same local 7B model; with a hosted model it would be much faster, at a per-call price.
+
+%% ===================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\paragraph{What is and is not new.} The gate is Riak siblings with a resolver, and v2 makes the same decisions as StateFuse's heuristic resolver everywhere except on genuine reverts. We do not claim a new algorithm. The contribution is the measurement under partition, the stale-reassertion failure and its fix, and the evidence that the concurrent cases belong to the user: a small model guesses on them with systematic bias, a larger one mostly abstains, and neither can recover a value the text does not contain.
+
+\paragraph{Post hoc designs.} v2, the source check, the ask route and two parts of the precision filter were designed after seeing earlier results on the same data, and are marked \posthoc{} throughout. Filter v1's value rule was also designed by reading failures on LongMemEval and then failed on FactConsolidation, which is why we treat its LongMemEval numbers with caution. The held-out partition seed limits but does not remove this bias; a held-out dataset would be a stronger check.
+
+\paragraph{Simulated partitions and users.} Partitions are injected, there are two devices, and there are no real multi-device traces. The usage model behind Table~\ref{tab:askrate} is assumed, and only the conflict model is swept. The user is simulated: asks are counted, not costed, with no latency, fatigue or batching, and non-response is independent of the question. A small study with real users is the most important missing piece.
+
+\paragraph{Datasets and models.} FactConsolidation's counterfactual facts make it a worst case for any design that lets a model see both values, and all its pairs come from four nested contexts. LongMemEval's position bias is a second, independent failure, so the conclusion does not rest on one dataset. One reader model was used (Qwen2.5-7B), and the reconciler was tested at 7B and 14B in one model family. The 80 evidence cases were written for the test, 10 per category, with the cue detector written alongside them.
+
+\paragraph{Grading.} FactConsolidation is scored by string match. LongMemEval answers were graded by an LLM that saw no condition labels; these grades have not been checked by hand, and the LongMemEval columns of Table~\ref{tab:reader} depend on them. The survival, ask-arm, precision and cost results do not use a grader.
+
+\paragraph{Baseline versions and provenance.} Mem0 was tested at 1.0.11 with a local 7B model, before its 2026 single-call algorithm. StateFuse's revert score depends on our assumption that re-saving a held value does not retract the original. The stale-reassertion fix requires entries to record their source session, which held by construction here.
+
+%% ===================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+A CRDT already knows which memory updates replaced which. Using that knowledge settles every causally ordered conflict exactly, under clock skew that breaks wall-clock ordering, at no model cost; with a source check it also catches an offline device re-saving a fact that was already replaced. The cases it cannot settle are the truly concurrent ones, and there the text usually holds no evidence of which value is current. A 7B reconciler guesses on those cases, following world knowledge or note position, and a 14B reconciler mostly abstains but is still wrong on about a quarter of them. Asking the user, with abstention as the default when they do not answer, is never wrong in our simulation and, over a simulated week of two-device use, costs under one question per week. The LLM belongs only where the text carries evidence, such as dates, replacement wording or differing scopes, and there it outperforms any clock. The open questions are real usage traces, a real user study, and how often deployed systems record the provenance the source check needs.
+
+\begin{acks}
+I thank Prof. Shuochao Yao for advising this independent study and for suggesting Loro as the replication layer, and GMU's Office of Research Computing for access to the Hopper cluster used in early pilots.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\section{Reproducing the Results}
+\label{app:repro}
+\raggedright
+All code is in the project repository (\texttt{partition-pilot}) and is available from the author. Most results need no model; commands run from the repository root.
+\begin{itemize}
+  \item Ask arm: \texttt{python src/replica/ask\_user.py}
+  \item Precision filter: \texttt{python -m src.replica.precision dump}, then \texttt{analyze}
+  \item Ask rate: \texttt{python src/replica/ask\_rate.py}
+  \item Cost per 1{,}000 writes: \texttt{python src/replica/cost\_table.py}
+  \item LLM on evidence cases: \texttt{python -m src.replica.llm\_helps --config configs/backend\_ollama.yaml} (add \texttt{--no-clock}, \texttt{--model})
+  \item Larger reconciler: \texttt{python -m src.replica.reconciler\_scale --model qwen2.5:14b-instruct}
+  \item Stale reassertion: \texttt{src/replica/reassert.py}; StateFuse: \texttt{src/replica/statefuse\_survival.py}
+\end{itemize}
+
+\end{document}

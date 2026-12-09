@@ -1,0 +1,1036 @@
+{
+  "longmemeval": {
+    "repo": "C:/Users/sreey/AppData/Local/Temp/claude/c--Users-sreey-OneDrive-Desktop-partition-pilot/4a10a5d8-80d6-4124-9ec1-af965d23bd99/scratchpad/d/lme_oracle.json",
+    "file": null,
+    "revision": null,
+    "total_instances": 500,
+    "question_type_counts": {
+      "temporal-reasoning": 133,
+      "multi-session": 133,
+      "knowledge-update": 78,
+      "single-session-preference": 30,
+      "single-session-assistant": 56,
+      "single-session-user": 70
+    },
+    "knowledge_update_instances": 78,
+    "abstention_instances": 6,
+    "usable_instances": 72,
+    "evidence_session_counts": {
+      "2": 72
+    },
+    "linked_instances": 72,
+    "same_day_pairs": 4,
+    "not_linked": [],
+    "answer_target_counts": {
+      "new": 60,
+      "old": 10,
+      "both": 2
+    },
+    "answer_targets": [
+      {
+        "qid": "6a1eabeb",
+        "question": "What was my personal best time in the charity 5K run?",
+        "answer": "25 minutes and 50 seconds (or 25:50)",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "6aeb4375",
+        "question": "How many Korean restaurants have I tried in my city?",
+        "answer": "four",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "830ce83f",
+        "question": "Where did Rachel move to after her recent relocation?",
+        "answer": "the suburbs",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "852ce960",
+        "question": "What was the amount I was pre-approved for when I got my mortgage from Wells Fargo?",
+        "answer": "$400,000",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "945e3d21",
+        "question": "How often do I attend yoga classes to help with my anxiety?",
+        "answer": "Three times a week.",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "d7c942c3",
+        "question": "Is my mom using the same grocery list method as me?",
+        "answer": "Yes.",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "71315a70",
+        "question": "How many hours have I spent on my abstract ocean sculpture?",
+        "answer": "10-12 hours",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "89941a93",
+        "question": "How many bikes do I currently own?",
+        "answer": "4",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "ce6d2d27",
+        "question": "What day of the week do I take a cocktail-making class?",
+        "answer": "Friday",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "9ea5eabc",
+        "question": "Where did I go on my most recent family trip?",
+        "answer": "Paris",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "07741c44",
+        "question": "Where do I initially keep my old sneakers?",
+        "answer": "under my bed",
+        "target": "old",
+        "by_text": "old",
+        "by_words": "old"
+      },
+      {
+        "qid": "a1eacc2a",
+        "question": "How many short stories have I written since I started writing regularly?",
+        "answer": "seven",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "184da446",
+        "question": "How many pages of 'A Short History of Nearly Everything' have I read so far?",
+        "answer": "220",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "031748ae",
+        "question": "How many engineers do I lead when I just started my new role as Senior Software Engineer? How many engineers do I lead now?",
+        "answer": "When you just started your new role as Senior Software Engineer, you led 4 engineers. Now, you lead 5 engineers",
+        "target": "both",
+        "by_text": "old",
+        "by_words": "both"
+      },
+      {
+        "qid": "4d6b87c8",
+        "question": "How many titles are currently on my to-watch list?",
+        "answer": "25",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "0f05491a",
+        "question": "How many stars do I need to reach the gold level on my Starbucks Rewards app?",
+        "answer": "120",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "08e075c7",
+        "question": "How long have I been using my Fitbit Charge 3?",
+        "answer": "9 months",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "f9e8c073",
+        "question": "How many sessions of the bereavement support group did I attend?",
+        "answer": "five",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "41698283",
+        "question": "What type of camera lens did I purchase most recently?",
+        "answer": "a 70-200mm zoom lens",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "2698e78f",
+        "question": "How often do I see my therapist, Dr. Smith?",
+        "answer": "every week",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "b6019101",
+        "question": "How many MCU films did I watch in the last 3 months?",
+        "answer": "5",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "45dc21b6",
+        "question": "How many of Emma's recipes have I tried out?",
+        "answer": "3",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "5a4f22c0",
+        "question": "What company is Rachel, an old colleague from my previous company, currently working at?",
+        "answer": "TechCorp",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "6071bd76",
+        "question": "For the coffee-to-water ratio in my French press, did I switch to more water per tablespoon of coffee, or less?",
+        "answer": "You switched to less water (5 ounces) per tablespoon of coffee.",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "e493bb7c",
+        "question": "Where is the painting 'Ethereal Dreams' by Emma Taylor currently hanging?",
+        "answer": "in my bedroom",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "618f13b2",
+        "question": "How many times have I worn my new black Converse Chuck Taylor All Star sneakers?",
+        "answer": "six",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "72e3ee87",
+        "question": "How many episodes of the Science series have I completed on Crash Course?",
+        "answer": "50",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "c4ea545c",
+        "question": "Do I go to the gym more frequently than I did previously?",
+        "answer": "Yes",
+        "target": "old",
+        "by_text": "tie",
+        "by_words": "old"
+      },
+      {
+        "qid": "01493427",
+        "question": "How many new postcards have I added to my collection since I started collecting again?",
+        "answer": "25",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "6a27ffc2",
+        "question": "How many videos of Corey Schafer's Python programming series have I completed so far?",
+        "answer": "30",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "2133c1b5",
+        "question": "How long have I been living in my current apartment in Harajuku?",
+        "answer": "3 months",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "18bc8abd",
+        "question": "What brand of BBQ sauce am I currently obsessed with?",
+        "answer": "Kansas City Masterpiece",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "db467c8c",
+        "question": "How long have my parents been staying with me in the US?",
+        "answer": "nine months",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "7a87bd0c",
+        "question": "How long have I been sticking to my daily tidying routine?",
+        "answer": "4 weeks",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "e61a7584",
+        "question": "How long have I had my cat, Luna?",
+        "answer": "9 months",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "1cea1afa",
+        "question": "How many Instagram followers do I currently have?",
+        "answer": "600",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "ed4ddc30",
+        "question": "How many dozen eggs do we currently have stocked up in our refrigerator?",
+        "answer": "20",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "8fb83627",
+        "question": "How many issues of National Geographic have I finished reading?",
+        "answer": "Five",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "b01defab",
+        "question": "Did I finish reading 'The Nightingale' by Kristin Hannah?",
+        "answer": "Yes",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "22d2cb42",
+        "question": "Where did I get my guitar serviced?",
+        "answer": "The music shop on Main St.",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "0e4e4c46",
+        "question": "What is my current highest score in Ticket to Ride?",
+        "answer": "132 points",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "4b24c848",
+        "question": "How many tops have I bought from H&M so far?",
+        "answer": "five",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "7e974930",
+        "question": "How much did I earn at the Downtown Farmers Market on my most recent visit?",
+        "answer": "$420",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "603deb26",
+        "question": "How many times have I tried making a Negroni at home since my friend Emma showed me how to make it?",
+        "answer": "10",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "59524333",
+        "question": "What time do I usually go to the gym?",
+        "answer": "6:00 pm",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "5831f84d",
+        "question": "How many Crash Course videos have I watched in the past few weeks?",
+        "answer": "15",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "eace081b",
+        "question": "Where am I planning to stay for my birthday trip to Hawaii?",
+        "answer": "Oahu",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "affe2881",
+        "question": "How many different species of birds have I seen in my local park?",
+        "answer": "32",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "50635ada",
+        "question": "What was my previous frequent flyer status on United Airlines before I got the current status?",
+        "answer": "Premier Silver",
+        "target": "old",
+        "by_text": "old",
+        "by_words": "new"
+      },
+      {
+        "qid": "e66b632c",
+        "question": "What was my previous personal best time for the charity 5K run?",
+        "answer": "27 minutes and 45 seconds",
+        "target": "old",
+        "by_text": "old",
+        "by_words": "old"
+      },
+      {
+        "qid": "0ddfec37",
+        "question": "How many autographed baseballs have I added to my collection in the first three months of collection?",
+        "answer": "15",
+        "target": "old",
+        "by_text": "old",
+        "by_words": "old"
+      },
+      {
+        "qid": "f685340e",
+        "question": "How often do I play tennis with my friends at the local park previously? How often do I play now?",
+        "answer": "Previously, you play tennis with your friends at the local park every week (on Sunday). Currently, you play tennis every other week (on Sunday).",
+        "target": "both",
+        "by_text": "new",
+        "by_words": "both"
+      },
+      {
+        "qid": "cc5ded98",
+        "question": "How much time do I dedicate to coding exercises each day?",
+        "answer": "about two hours",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "dfde3500",
+        "question": "What day of the week did I meet with my previous language exchange tutor Juan?",
+        "answer": "Wednesday",
+        "target": "old",
+        "by_text": "old",
+        "by_words": "old"
+      },
+      {
+        "qid": "69fee5aa",
+        "question": "How many pre-1920 American coins do I have in my collection?",
+        "answer": "38",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "7401057b",
+        "question": "How many free night's stays can I redeem at any Hilton property with my accumulated points?",
+        "answer": "Two",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "cf22b7bf",
+        "question": "How much weight have I lost since I started going to the gym consistently?",
+        "answer": "10 pounds",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "a2f3aa27",
+        "question": "How many followers do I have on Instagram now?",
+        "answer": "1300",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "c7dc5443",
+        "question": "What is my current record in the recreational volleyball league?",
+        "answer": "5-2",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "06db6396",
+        "question": "How many projects have I completed since starting painting classes?",
+        "answer": "5",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "3ba21379",
+        "question": "What type of vehicle model am I currently working on?",
+        "answer": "Ford F-150 pickup truck",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "9bbe84a2",
+        "question": "What was my previous goal for my Apex Legends level before I updated my goal?",
+        "answer": "level 100",
+        "target": "old",
+        "by_text": "old",
+        "by_words": "old"
+      },
+      {
+        "qid": "10e09553",
+        "question": "How many largemouth bass did I catch with Alex on the earlier fishing trip to Lake Michigan before the 7/22 trip?",
+        "answer": "7",
+        "target": "old",
+        "by_text": "tie",
+        "by_words": "old"
+      },
+      {
+        "qid": "dad224aa",
+        "question": "What time do I wake up on Saturday mornings?",
+        "answer": "7:30 am",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "ba61f0b9",
+        "question": "How many women are on the team led by my former manager Rachel?",
+        "answer": "6",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "42ec0761",
+        "question": "Do I have a spare screwdriver for opening up my laptop?",
+        "answer": "Yes",
+        "target": "new",
+        "by_text": "tie",
+        "by_words": "new"
+      },
+      {
+        "qid": "5c40ec5b",
+        "question": "How many times have I met up with Alex from Germany?",
+        "answer": "We've met up twice.",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "c6853660",
+        "question": "Did I mostly recently increase or decrease the limit on the number of cups of coffee in the morning?",
+        "answer": "You increased the limit (from one cup to two cups)",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "26bdc477",
+        "question": "How many trips have I taken my Canon EOS 80D camera on?",
+        "answer": "five",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      },
+      {
+        "qid": "0977f2af",
+        "question": "What new kitchen gadget did I invest in before getting the Air Fryer?",
+        "answer": "Instant Pot",
+        "target": "old",
+        "by_text": "old",
+        "by_words": "old"
+      },
+      {
+        "qid": "89941a94",
+        "question": "Before I purchased the gravel bike, do I have other bikes in addition to my mountain bike and my commuter bike?",
+        "answer": "Yes. (You have a road bike too.)",
+        "target": "old",
+        "by_text": "tie",
+        "by_words": "old"
+      },
+      {
+        "qid": "07741c45",
+        "question": "Where do I currently keep my old sneakers?",
+        "answer": "in a shoe rack in my closet",
+        "target": "new",
+        "by_text": "new",
+        "by_words": "new"
+      }
+    ],
+    "questions_with_order_cues": 22,
+    "questions_with_order_cues_frac": 0.306,
+    "order_cue_counts": {
+      "currently": 9,
+      "most recent": 2,
+      "now": 3,
+      "most recently": 1,
+      "previously": 2,
+      "current": 4,
+      "updated": 1,
+      "earlier": 1
+    },
+    "questions_with_only_weaker_cues": 12,
+    "new_evidence_with_order_cues": 25,
+    "cue_questions": [
+      {
+        "qid": "89941a93",
+        "question": "How many bikes do I currently own?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "9ea5eabc",
+        "question": "Where did I go on my most recent family trip?",
+        "cues": [
+          "most recent"
+        ]
+      },
+      {
+        "qid": "031748ae",
+        "question": "How many engineers do I lead when I just started my new role as Senior Software Engineer? How many engineers do I lead now?",
+        "cues": [
+          "now"
+        ]
+      },
+      {
+        "qid": "4d6b87c8",
+        "question": "How many titles are currently on my to-watch list?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "41698283",
+        "question": "What type of camera lens did I purchase most recently?",
+        "cues": [
+          "most recently"
+        ]
+      },
+      {
+        "qid": "5a4f22c0",
+        "question": "What company is Rachel, an old colleague from my previous company, currently working at?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "e493bb7c",
+        "question": "Where is the painting 'Ethereal Dreams' by Emma Taylor currently hanging?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "c4ea545c",
+        "question": "Do I go to the gym more frequently than I did previously?",
+        "cues": [
+          "previously"
+        ]
+      },
+      {
+        "qid": "2133c1b5",
+        "question": "How long have I been living in my current apartment in Harajuku?",
+        "cues": [
+          "current"
+        ]
+      },
+      {
+        "qid": "18bc8abd",
+        "question": "What brand of BBQ sauce am I currently obsessed with?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "1cea1afa",
+        "question": "How many Instagram followers do I currently have?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "ed4ddc30",
+        "question": "How many dozen eggs do we currently have stocked up in our refrigerator?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "0e4e4c46",
+        "question": "What is my current highest score in Ticket to Ride?",
+        "cues": [
+          "current"
+        ]
+      },
+      {
+        "qid": "7e974930",
+        "question": "How much did I earn at the Downtown Farmers Market on my most recent visit?",
+        "cues": [
+          "most recent"
+        ]
+      },
+      {
+        "qid": "50635ada",
+        "question": "What was my previous frequent flyer status on United Airlines before I got the current status?",
+        "cues": [
+          "current"
+        ]
+      },
+      {
+        "qid": "f685340e",
+        "question": "How often do I play tennis with my friends at the local park previously? How often do I play now?",
+        "cues": [
+          "now",
+          "previously"
+        ]
+      },
+      {
+        "qid": "a2f3aa27",
+        "question": "How many followers do I have on Instagram now?",
+        "cues": [
+          "now"
+        ]
+      },
+      {
+        "qid": "c7dc5443",
+        "question": "What is my current record in the recreational volleyball league?",
+        "cues": [
+          "current"
+        ]
+      },
+      {
+        "qid": "3ba21379",
+        "question": "What type of vehicle model am I currently working on?",
+        "cues": [
+          "currently"
+        ]
+      },
+      {
+        "qid": "9bbe84a2",
+        "question": "What was my previous goal for my Apex Legends level before I updated my goal?",
+        "cues": [
+          "updated"
+        ]
+      },
+      {
+        "qid": "10e09553",
+        "question": "How many largemouth bass did I catch with Alex on the earlier fishing trip to Lake Michigan before the 7/22 trip?",
+        "cues": [
+          "earlier"
+        ]
+      },
+      {
+        "qid": "07741c45",
+        "question": "Where do I currently keep my old sneakers?",
+        "cues": [
+          "currently"
+        ]
+      }
+    ],
+    "linkage_verdict": "LINKED. answer_session_ids plus haystack_dates give a clean old/new pair for 72/72 usable instances (6 abstention instances excluded). But the gold answer targets the NEW fact in only 60; 10 ask for the old fact and 2 for both, so the loader must carry a per-pair target instead of assuming new."
+  },
+  "memoryagentbench": {
+    "repo": "C:/Users/sreey/AppData/Local/Temp/claude/c--Users-sreey-OneDrive-Desktop-partition-pilot/4a10a5d8-80d6-4124-9ec1-af965d23bd99/scratchpad/d/mab_cr.parquet",
+    "revision": null,
+    "rows": 8,
+    "distinct_contexts": 4,
+    "total_questions": 800,
+    "columns": [
+      "context",
+      "questions",
+      "answers",
+      "metadata"
+    ],
+    "metadata_fields_populated": {
+      "demo": 0,
+      "haystack_sessions": 0,
+      "keypoints": 0,
+      "previous_events": 0,
+      "qa_pair_ids": 8,
+      "question_dates": 0,
+      "question_ids": 0,
+      "question_types": 0,
+      "source": 8
+    },
+    "per_row": [
+      {
+        "row": 0,
+        "source": "factconsolidation_mh_6k",
+        "context_hash": "bfac27b756",
+        "facts": 455,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "multi_hop_chain": 100
+        }
+      },
+      {
+        "row": 1,
+        "source": "factconsolidation_mh_32k",
+        "context_hash": "8a1dff8d00",
+        "facts": 2310,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "multi_hop_chain": 100
+        }
+      },
+      {
+        "row": 2,
+        "source": "factconsolidation_mh_64k",
+        "context_hash": "f2e1b20782",
+        "facts": 4580,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "multi_hop_chain": 100
+        }
+      },
+      {
+        "row": 3,
+        "source": "factconsolidation_mh_262k",
+        "context_hash": "6877e2174e",
+        "facts": 18332,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "multi_hop_chain": 100
+        }
+      },
+      {
+        "row": 4,
+        "source": "factconsolidation_sh_6k",
+        "context_hash": "bfac27b756",
+        "facts": 455,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "linked_new_is_later": 60,
+          "no_anchored_fact": 18,
+          "no_conflict": 22
+        }
+      },
+      {
+        "row": 5,
+        "source": "factconsolidation_sh_32k",
+        "context_hash": "8a1dff8d00",
+        "facts": 2310,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "linked_new_is_later": 59,
+          "no_conflict": 30,
+          "no_anchored_fact": 9,
+          "gold_is_not_latest": 2
+        }
+      },
+      {
+        "row": 6,
+        "source": "factconsolidation_sh_64k",
+        "context_hash": "f2e1b20782",
+        "facts": 4580,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "linked_new_is_later": 62,
+          "no_anchored_fact": 2,
+          "no_conflict": 34,
+          "gold_is_not_latest": 2
+        }
+      },
+      {
+        "row": 7,
+        "source": "factconsolidation_sh_262k",
+        "context_hash": "6877e2174e",
+        "facts": 18332,
+        "serial_contiguous": true,
+        "questions": 100,
+        "linkage": {
+          "linked_new_is_later": 74,
+          "no_conflict": 22,
+          "gold_is_not_latest": 4
+        }
+      }
+    ],
+    "context_fact_overlap": {
+      "bfac27b756~8a1dff8d00": 1.0,
+      "bfac27b756~f2e1b20782": 0.998,
+      "bfac27b756~6877e2174e": 1.0,
+      "8a1dff8d00~f2e1b20782": 0.971,
+      "8a1dff8d00~6877e2174e": 0.999,
+      "f2e1b20782~6877e2174e": 0.999
+    },
+    "linkage_outcomes": {
+      "multi_hop_chain": 400,
+      "linked_new_is_later": 255,
+      "no_anchored_fact": 29,
+      "no_conflict": 108,
+      "gold_is_not_latest": 8
+    },
+    "single_hop_linked": 255,
+    "single_hop_total": 400,
+    "sample_pairs": [
+      {
+        "source": "factconsolidation_sh_6k",
+        "question": "Which sport is goaltender associated with?",
+        "answers": [
+          "pesäpallo"
+        ],
+        "status": "linked_new_is_later",
+        "new": [
+          310,
+          "goaltender is associated with the sport of pesäpallo."
+        ],
+        "old": [
+          [
+            223,
+            "goaltender is associated with the sport of ice hockey."
+          ]
+        ]
+      },
+      {
+        "source": "factconsolidation_sh_6k",
+        "question": "What is Nobuhiro Watsuki famous for?",
+        "answers": [
+          "The Fairly OddParents"
+        ],
+        "status": "linked_new_is_later",
+        "new": [
+          259,
+          "Nobuhiro Watsuki is famous for The Fairly OddParents."
+        ],
+        "old": [
+          [
+            91,
+            "Nobuhiro Watsuki is famous for Rurouni Kenshin."
+          ]
+        ]
+      },
+      {
+        "source": "factconsolidation_sh_6k",
+        "question": "Which country was rugby union created in?",
+        "answers": [
+          "India"
+        ],
+        "status": "no_anchored_fact"
+      },
+      {
+        "source": "factconsolidation_sh_6k",
+        "question": "What is Ferdowsi famous for?",
+        "answers": [
+          "Shahnameh"
+        ],
+        "status": "no_conflict",
+        "new": [
+          86,
+          "Ferdowsi is famous for Shahnameh."
+        ]
+      },
+      {
+        "source": "factconsolidation_sh_6k",
+        "question": "Which university was Joan Didion educated at?",
+        "answers": [
+          "University of California, Berkeley"
+        ],
+        "status": "no_conflict",
+        "new": [
+          63,
+          "The univeristy where Joan Didion was educated is University of California, Berkeley."
+        ]
+      },
+      {
+        "source": "factconsolidation_sh_6k",
+        "question": "What is the official language of Japan?",
+        "answers": [
+          "Swedish"
+        ],
+        "status": "no_anchored_fact"
+      },
+      {
+        "source": "factconsolidation_sh_32k",
+        "question": "Which city did Noel Pemberton Billing work in?",
+        "answers": [
+          "London"
+        ],
+        "status": "gold_is_not_latest",
+        "new": [
+          707,
+          "Noel Pemberton Billing worked in the city of London."
+        ],
+        "old": [
+          [
+            1929,
+            "Noel Pemberton Billing worked in the city of Washington, D.C.."
+          ]
+        ]
+      },
+      {
+        "source": "factconsolidation_sh_32k",
+        "question": "What is the capital of Papal States?",
+        "answers": [
+          "Rome"
+        ],
+        "status": "gold_is_not_latest",
+        "new": [
+          1291,
+          "The capital of Papal States is Rome."
+        ],
+        "old": [
+          [
+            2016,
+            "The capital of Papal States is Watertown."
+          ]
+        ]
+      }
+    ],
+    "linkage_verdict": "NO EXPLICIT LINK. metadata.previous_events and metadata.keypoints are empty in every row, so loader.load_memoryagentbench will raise as written. The only ordering signal is the fact's list number. For single-hop rows an old/new pair can be recovered from the context text for 255/400 questions (108 have no conflicting fact, 29 could not be anchored, 8 contradict the later-wins rule). Multi-hop questions (400) are chains with no single pair and cannot be split without resolving each hop."
+  }
+}

@@ -1,0 +1,78 @@
+# Local Ollama on your laptop (same model family as the Hopper sweep).
+# Start Ollama first. The model name must match `ollama list`; the pilot
+# used a model created as qwen-pilot.
+base_url: "http://localhost:11434/v1"
+api_key_env: "OLLAMA_API_KEY"    # Ollama ignores the value
+model: "qwen-pilot"
+timeout: 900
+max_retries: 3
+
+systems:
+  longctx:
+    max_tokens: 128
+    show_version_vectors: true
+    present_seed: 1234
+  # Sync-policy baselines: same reader prompt as longctx, memory resolved
+  # by a policy first (src/replica/baselines.py). Skew only affects wall_lww.
+  wall_lww:
+    max_tokens: 128
+    present_seed: 1234
+    skew_hours: 0
+    clock_seed: 0
+  loro_lww:
+    max_tokens: 128
+    present_seed: 1234
+  keep_both:
+    max_tokens: 128
+    present_seed: 1234
+  # System version 2 (src/replica/baselines.py, causal_rule). Post hoc.
+  causal_rule:
+    max_tokens: 128
+    present_seed: 1234
+    skew_hours: 0
+    clock_seed: 0
+  # StateFuse default view, conflicts surfaced (src/systems/statefuse_sys.py)
+  statefuse_surface:
+    max_tokens: 128
+    present_seed: 1234
+    skew_hours: 0
+  mem0:
+    max_tokens: 128
+    top_k: 10
+    allow_remote: false          # hard stop on accidental outbound API calls
+    # state_root defaults to $TMPDIR on the compute node, which is what you want.
+    # Never put the qdrant path or history.db on /home or /projects: sqlite over
+    # a network filesystem will lock up or corrupt during a long sweep.
+    embedder:
+      provider: "huggingface"
+      model: "sentence-transformers/all-MiniLM-L6-v2"
+      dims: 384
+  # Mem0 as one shared cloud store; writes arrive in sync order
+  # (src/replica/arrival.py). Needs mem0ai 1.0.x for the update step.
+  mem0_arrival:
+    max_tokens: 128
+    top_k: 10
+    allow_remote: false
+    ingest_mode: arrival
+    arrival_seed: 0
+    embedder:
+      provider: "huggingface"
+      model: "sentence-transformers/all-MiniLM-L6-v2"
+      dims: 384
+
+  # The conflict filter (src/replica/reconcile.py). The reader is the same as
+  # the baselines. skew_hours only affects the clock hint the reconciler sees.
+  causal_filter: &filter
+    max_tokens: 128
+    present_seed: 1234
+    skew_hours: 0
+    clock_seed: 0
+    pair_threshold: 0.6
+    nli_threshold: 0.5           # used only by filter_nli as a cut
+    top_k: 30
+    embedder_model: "sentence-transformers/all-MiniLM-L6-v2"
+    nli_model: "cross-encoder/nli-deberta-v3-small"
+  filter_nogate: *filter     # no causal gate: every related pair reaches the LLM
+  filter_nli: *filter        # NLI must also flag the pair before the LLM
+  filter_norank: *filter     # sentence pairs ranked by similarity only
+  filter_noclock: *filter    # reconciler sees no device clocks
