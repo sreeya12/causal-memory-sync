@@ -1,0 +1,218 @@
+[
+ {
+  "scenario": "commuter",
+  "rates_from": "longmemeval",
+  "policy": "causal_ask",
+  "model_calls": 0.0,
+  "asks": 0.0,
+  "model_time_s": 0.0,
+  "prompt_tokens": 0
+ },
+ {
+  "scenario": "commuter",
+  "rates_from": "longmemeval",
+  "policy": "filter_v1",
+  "model_calls": 0.01,
+  "asks": 0.0,
+  "model_time_s": 0.0,
+  "prompt_tokens": 3
+ },
+ {
+  "scenario": "commuter",
+  "rates_from": "longmemeval",
+  "policy": "llm_conc",
+  "model_calls": 0.2,
+  "asks": 0.0,
+  "model_time_s": 0.2,
+  "prompt_tokens": 66
+ },
+ {
+  "scenario": "commuter",
+  "rates_from": "longmemeval",
+  "policy": "mem0",
+  "model_calls": "1000 to 2000",
+  "asks": 0.0,
+  "model_time_s": 98000,
+  "prompt_tokens": null
+ },
+ {
+  "scenario": "commuter",
+  "rates_from": "factconsolidation",
+  "policy": "causal_ask",
+  "model_calls": 0.0,
+  "asks": 0.0,
+  "model_time_s": 0.0,
+  "prompt_tokens": 0
+ },
+ {
+  "scenario": "commuter",
+  "rates_from": "factconsolidation",
+  "policy": "filter_v1",
+  "model_calls": 0.0,
+  "asks": 0.0,
+  "model_time_s": 0.0,
+  "prompt_tokens": 0
+ },
+ {
+  "scenario": "commuter",
+  "rates_from": "factconsolidation",
+  "policy": "llm_conc",
+  "model_calls": 0.2,
+  "asks": 0.0,
+  "model_time_s": 0.1,
+  "prompt_tokens": 44
+ },
+ {
+  "scenario": "commuter",
+  "rates_from": "factconsolidation",
+  "policy": "mem0",
+  "model_calls": "1000 to 2000",
+  "asks": 0.0,
+  "model_time_s": 25400,
+  "prompt_tokens": null
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "longmemeval",
+  "policy": "causal_ask",
+  "model_calls": 0.0,
+  "asks": 0.69,
+  "model_time_s": 0.0,
+  "prompt_tokens": 0
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "longmemeval",
+  "policy": "filter_v1",
+  "model_calls": 1.75,
+  "asks": 0.0,
+  "model_time_s": 1.7,
+  "prompt_tokens": 576
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "longmemeval",
+  "policy": "llm_conc",
+  "model_calls": 33.8,
+  "asks": 0.0,
+  "model_time_s": 33.5,
+  "prompt_tokens": 11120
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "longmemeval",
+  "policy": "mem0",
+  "model_calls": "1000 to 2000",
+  "asks": 0.0,
+  "model_time_s": 98000,
+  "prompt_tokens": null
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "factconsolidation",
+  "policy": "causal_ask",
+  "model_calls": 0.0,
+  "asks": 0.31,
+  "model_time_s": 0.0,
+  "prompt_tokens": 0
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "factconsolidation",
+  "policy": "filter_v1",
+  "model_calls": 0.31,
+  "asks": 0.0,
+  "model_time_s": 0.2,
+  "prompt_tokens": 69
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "factconsolidation",
+  "policy": "llm_conc",
+  "model_calls": 33.8,
+  "asks": 0.0,
+  "model_time_s": 20.6,
+  "prompt_tokens": 7504
+ },
+ {
+  "scenario": "spotty_laptop",
+  "rates_from": "factconsolidation",
+  "policy": "mem0",
+  "model_calls": "1000 to 2000",
+  "asks": 0.0,
+  "model_time_s": 25400,
+  "prompt_tokens": null
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "longmemeval",
+  "policy": "causal_ask",
+  "model_calls": 0.0,
+  "asks": 5.83,
+  "model_time_s": 0.0,
+  "prompt_tokens": 0
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "longmemeval",
+  "policy": "filter_v1",
+  "model_calls": 16.23,
+  "asks": 0.0,
+  "model_time_s": 16.1,
+  "prompt_tokens": 5340
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "longmemeval",
+  "policy": "llm_conc",
+  "model_calls": 332.7,
+  "asks": 0.0,
+  "model_time_s": 329.4,
+  "prompt_tokens": 109458
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "longmemeval",
+  "policy": "mem0",
+  "model_calls": "1000 to 2000",
+  "asks": 0.0,
+  "model_time_s": 98000,
+  "prompt_tokens": null
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "factconsolidation",
+  "policy": "causal_ask",
+  "model_calls": 0.0,
+  "asks": 2.04,
+  "model_time_s": 0.0,
+  "prompt_tokens": 0
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "factconsolidation",
+  "policy": "filter_v1",
+  "model_calls": 2.04,
+  "asks": 0.0,
+  "model_time_s": 1.2,
+  "prompt_tokens": 453
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "factconsolidation",
+  "policy": "llm_conc",
+  "model_calls": 332.7,
+  "asks": 0.0,
+  "model_time_s": 202.9,
+  "prompt_tokens": 73859
+ },
+ {
+  "scenario": "flight",
+  "rates_from": "factconsolidation",
+  "policy": "mem0",
+  "model_calls": "1000 to 2000",
+  "asks": 0.0,
+  "model_time_s": 25400,
+  "prompt_tokens": null
+ }
+]

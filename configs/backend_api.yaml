@@ -1,0 +1,57 @@
+# Hosted API model. Used ONLY for the control run that proves the harness
+# reproduces published numbers, on about 50 instances. Not for the full sweep.
+base_url: "https://api.openai.com/v1"
+api_key_env: "OPENAI_API_KEY"
+model: "gpt-4o-mini"
+timeout: 300
+max_retries: 5
+
+systems:
+  longctx:
+    max_tokens: 128
+    show_version_vectors: true
+    present_seed: 1234
+  # Sync-policy baselines: same reader prompt as longctx, memory resolved
+  # by a policy first (src/replica/baselines.py). Skew only affects wall_lww.
+  wall_lww:
+    max_tokens: 128
+    present_seed: 1234
+    skew_hours: 0
+    clock_seed: 0
+  loro_lww:
+    max_tokens: 128
+    present_seed: 1234
+  keep_both:
+    max_tokens: 128
+    present_seed: 1234
+  # System version 2 (src/replica/baselines.py, causal_rule). Post hoc.
+  causal_rule:
+    max_tokens: 128
+    present_seed: 1234
+    skew_hours: 0
+    clock_seed: 0
+  # StateFuse default view, conflicts surfaced (src/systems/statefuse_sys.py)
+  statefuse_surface:
+    max_tokens: 128
+    present_seed: 1234
+    skew_hours: 0
+  mem0:
+    max_tokens: 128
+    top_k: 10
+    allow_remote: true           # deliberate, this is the API control
+    embedder:
+      provider: "openai"
+      model: "text-embedding-3-small"
+      dims: 1536
+  # Mem0 as one shared cloud store; writes arrive in sync order
+  # (src/replica/arrival.py). Needs mem0ai 1.0.x for the update step.
+  mem0_arrival:
+    max_tokens: 128
+    top_k: 10
+    allow_remote: true
+    ingest_mode: arrival
+    arrival_seed: 0
+    embedder:
+      provider: "openai"
+      model: "text-embedding-3-small"
+      dims: 1536
